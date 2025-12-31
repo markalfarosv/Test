@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nonprofit Board Dashboard</title>
+
+  <!-- Plotly -->
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 20px;
+    }
+    h1 { margin-bottom: 5px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .card {
+      background: #fff;
+      padding: 15px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .full { grid-column: span 2; }
+  </style>
+</head>
+
+<body>
+
+<h1>Nonprofit Board Performance Dashboard</h1>
+<p>Confidential – Board Use Only</p>
+
+<div class="grid">
+  <div id="beneficiaries" class="card"></div>
+  <div id="cost" class="card"></div>
+  <div id="margin" class="card"></div>
+  <div id="cash" class="card"></div>
+  <div id="donors" class="card full"></div>
+</div>
+
+<script>
+  // 🔒 Replace with each client's Sheet ID
+  const SHEET_ID = "10fMW_NFgxHMe1T8vNhR-1NLd_7EmGY7gan1loHa66FQ";
+  const SHEET_NAME = "DashboardData";
+
+  const url =
+    `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${SHEET_NAME}`;
+
+  fetch(url)
+    .then(res => res.text())
+    .then(text => {
+      const json = JSON.parse(text.substr(47).slice(0, -2));
+      const rows = json.table.rows;
+
+      const data = {
+        Month: [],
+        Beneficiaries: [],
+        CostPerBeneficiary: [],
+        OperatingMargin: [],
+        CashMonths: [],
+        DonorRetention: []
+      };
+
+      rows.forEach(r => {
+        data.Month.push(r.c[0].v);
+        data.Beneficiaries.push(r.c[1].v);
+        data.CostPerBeneficiary.push(r.c[2].v);
+        data.OperatingMargin.push(r.c[3].v);
+        data.CashMonths.push(r.c[4].v);
+        data.DonorRetention.push(r.c[5].v);
+      });
+
+      render(data);
+    });
+
+  function render(d) {
+
+    Plotly.newPlot("beneficiaries", [{
+      x: d.Month,
+      y: d.Beneficiaries,
+      type: "bar"
+    }], { title: "Beneficiaries Served" });
+
+    Plotly.newPlot("cost", [{
+      x: d.Month,
+      y: d.CostPerBeneficiary,
+      type: "scatter",
+      mode: "lines+markers"
+    }], { title: "Cost per Beneficiary ($)" });
+
+    Plotly.newPlot("margin", [{
+      x: d.Month,
+      y: d.OperatingMargin,
+      type: "scatter",
+      mode: "lines",
+      fill: "tozeroy"
+    }], { title: "Operating Margin (%)" });
+
+    Plotly.newPlot("cash", [{
+      x: d.Month,
+      y: d.CashMonths,
+      type: "scatter",
+      mode: "lines+markers"
+    }], { title: "Months of Cash on Hand" });
+
+    Plotly.newPlot("donors", [{
+      x: d.Month,
+      y: d.DonorRetention,
+      type: "bar"
+    }], { title: "Donor Retention Rate (%)" });
+  }
+</script>
+
+</body>
+</html>
